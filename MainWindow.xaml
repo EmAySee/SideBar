@@ -27,6 +27,9 @@
                 DragLeave="Toolbar_DragLeave"
                 Drop="Toolbar_Drop"
                 MouseLeftButtonDown="Border_MouseLeftButtonDown">
+            <Border.LayoutTransform>
+                <ScaleTransform ScaleX="{Binding BarScale}" ScaleY="{Binding BarScale}"/>
+            </Border.LayoutTransform>
             <Border.Effect>
                 <DropShadowEffect Color="{DynamicResource ShadowColor}"
                                   BlurRadius="18"
@@ -56,6 +59,19 @@
                         <MenuItem x:Name="MenuModeIconsAndText" Header="Icons and Text" IsCheckable="True" Click="Menu_ModeIconsAndText_Click"/>
                         <MenuItem x:Name="MenuModeIconsOnly" Header="Icons Only" IsCheckable="True" Click="Menu_ModeIconsOnly_Click"/>
                     </MenuItem>
+                    <MenuItem Header="Bar Size">
+                        <MenuItem.Icon>
+                            <TextBlock Text="&#xE740;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
+                        </MenuItem.Icon>
+                        <MenuItem x:Name="MenuSizeNormal" Header="Normal (Full)" IsCheckable="True" Click="Menu_SizeNormal_Click"/>
+                        <MenuItem x:Name="MenuSizeHalf" Header="Half" IsCheckable="True" Click="Menu_SizeHalf_Click"/>
+                        <MenuItem x:Name="MenuSizeQuarter" Header="Quarter (Tiny)" IsCheckable="True" Click="Menu_SizeQuarter_Click"/>
+                    </MenuItem>
+                    <MenuItem x:Name="MenuNewChildBar" Header="New Child Bar..." Click="Menu_NewChildBar_Click">
+                        <MenuItem.Icon>
+                            <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem x:Name="MenuLockToggle" Header="Lock Toolbar Position" IsCheckable="True" Click="Menu_ToggleLock_Click"/>
                     <MenuItem x:Name="MenuAutoHideToggle" Header="Auto-hide When Snapped to Top" IsCheckable="True" Click="Menu_ToggleAutoHide_Click"/>
                     <MenuItem Header="Toolbar Settings..." Click="Menu_EditConfig_Click">
@@ -75,7 +91,13 @@
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
-                    <MenuItem Header="Exit PhantomCore SideBar" Click="Menu_Close_Click">
+                    <MenuItem x:Name="MenuDeleteChildBar" Header="Delete Child Bar..." Visibility="Collapsed" Click="Menu_DeleteChildBar_Click">
+                        <MenuItem.Icon>
+                            <TextBlock Text="&#xE74D;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"
+                                       Foreground="{DynamicResource DangerBrush}"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="MenuExitOrClose" Header="Exit PhantomCore SideBar" Click="Menu_Close_Click">
                         <MenuItem.Icon>
                             <TextBlock Text="&#xE711;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
                         </MenuItem.Icon>
@@ -135,12 +157,18 @@
                                     Cursor="Hand"
                                     FocusVisualStyle="{x:Null}">
                                 <Button.ContextMenu>
-                                    <ContextMenu>
+                                    <ContextMenu Opened="ItemContextMenu_Opened">
                                         <MenuItem Header="Edit Launcher..." Click="ItemMenu_Edit_Click">
                                             <MenuItem.Icon>
                                                 <TextBlock Text="&#xE70F;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
                                             </MenuItem.Icon>
                                         </MenuItem>
+                                        <MenuItem Header="Move to Bar">
+                                            <MenuItem.Icon>
+                                                <TextBlock Text="&#xE8DE;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator/>
                                         <MenuItem Header="Remove Launcher" Click="ItemMenu_Delete_Click">
                                             <MenuItem.Icon>
                                                 <TextBlock Text="&#xE74D;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"

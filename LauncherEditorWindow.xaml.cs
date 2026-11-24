@@ -1,14 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using DesktopToolbar.Services;
 
 namespace DesktopToolbar
 {
     public partial class LauncherEditorWindow : Window
     {
+        private sealed record IconChoice(string DisplayName, string Value, ImageSource? Icon);
+
         private readonly LauncherItem _item;
         private string _selectedBuiltInIcon;
         private bool _suppressEvents;
@@ -24,13 +28,19 @@ namespace DesktopToolbar
             Title = title;
             HeaderTitleText.Text = title;
 
-            var iconChoices = new List<KeyValuePair<string, string>>
+            var iconChoices = new List<IconChoice>
             {
-                new("Use application / folder icon", "")
+                new("Use application / folder icon", "", null)
             };
-            foreach (string iconName in LauncherItem.BuiltInIconIndexes.Keys)
+
+            foreach (var (displayName, key, filePath) in LauncherItem.GetBundledIcons())
             {
-                iconChoices.Add(new KeyValuePair<string, string>(iconName, iconName));
+                iconChoices.Add(new IconChoice(displayName, key, LauncherItem.LoadImageFromFile(filePath)));
+            }
+
+            foreach (var (iconName, shellIndex) in LauncherItem.BuiltInIconIndexes)
+            {
+                iconChoices.Add(new IconChoice(iconName, iconName, LauncherItem.GetShell32Icon(shellIndex)));
             }
 
             _suppressEvents = true;
@@ -40,8 +50,8 @@ namespace DesktopToolbar
             WorkingDirectoryTextBox.Text = item.WorkingDirectory;
             IconPathTextBox.Text = item.IconPath;
             BuiltInIconComboBox.ItemsSource = iconChoices;
-            BuiltInIconComboBox.SelectedValue = LauncherItem.BuiltInIconIndexes.ContainsKey(_selectedBuiltInIcon)
-                ? _selectedBuiltInIcon
+            BuiltInIconComboBox.SelectedValue = iconChoices.Any(c => string.Equals(c.Value, _selectedBuiltInIcon, StringComparison.OrdinalIgnoreCase))
+                ? iconChoices.First(c => string.Equals(c.Value, _selectedBuiltInIcon, StringComparison.OrdinalIgnoreCase)).Value
                 : "";
             _suppressEvents = false;
 

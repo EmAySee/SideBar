@@ -42,6 +42,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="125"/>
@@ -69,12 +70,21 @@
                     <ComboBoxItem Content="Icons only"/>
                 </ComboBox>
 
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Title prefix" VerticalAlignment="Center"
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Bar size" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
-                <TextBox x:Name="TitleTextBox" Grid.Row="3" Grid.Column="1"
+                <ComboBox x:Name="SizeModeComboBox" Grid.Row="3" Grid.Column="1"
+                          Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
+                    <ComboBoxItem Content="Normal (Full)" Tag="Normal"/>
+                    <ComboBoxItem Content="Half" Tag="Half"/>
+                    <ComboBoxItem Content="Quarter (Tiny)" Tag="Quarter"/>
+                </ComboBox>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Title prefix" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                <TextBox x:Name="TitleTextBox" Grid.Row="4" Grid.Column="1"
                          Style="{StaticResource FluentTextBoxStyle}" Margin="0,0,0,12"/>
 
-                <CheckBox x:Name="ShowTitleCheckBox" Grid.Row="4" Grid.ColumnSpan="2"
+                <CheckBox x:Name="ShowTitleCheckBox" Grid.Row="5" Grid.ColumnSpan="2"
                           Content="Show title prefix in toolbar"
                           Style="{StaticResource FluentCheckBoxStyle}"/>
             </Grid>
@@ -97,6 +107,8 @@
                 <CheckBox x:Name="AutoHideCheckBox" Content="Auto-hide when snapped to top edge"
                           Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
                 <CheckBox x:Name="IsLockedCheckBox" Content="Lock toolbar position"
+                          Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
+                <CheckBox x:Name="ExplorerContextMenuCheckBox" Content="Show 'Send to SideBar' in Windows Explorer right-click menu"
                           Style="{StaticResource FluentCheckBoxStyle}"/>
             </StackPanel>
         </Border>

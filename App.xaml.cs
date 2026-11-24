@@ -13,11 +13,18 @@ namespace SideBar
 
         protected override async void OnStartup(StartupEventArgs e)
         {
+            PinIpcService.TryParsePinArgs(e.Args, out PinRequest? startupPinRequest);
+
             _singleInstanceMutex = new Mutex(true, "SideBar.SingleInstance", out bool createdNew);
             _ownsMutex = createdNew;
 
             if (!createdNew)
             {
+                if (startupPinRequest != null)
+                {
+                    PinIpcService.TrySendToRunningInstance(startupPinRequest);
+                }
+
                 _singleInstanceMutex.Dispose();
                 _singleInstanceMutex = null;
                 Shutdown();
@@ -33,16 +40,24 @@ namespace SideBar
             var mainWindow = new MainWindow();
             MainWindow = mainWindow;
 
-            var splash = new AboutWindow(isSplashMode: true)
+            if (startupPinRequest == null)
             {
-                Icon = mainWindow.Icon
-            };
-            splash.Show();
+                var splash = new AboutWindow(isSplashMode: true)
+                {
+                    Icon = mainWindow.Icon
+                };
+                splash.Show();
 
-            await splash.SplashCompletedTask;
+                await splash.SplashCompletedTask;
 
-            mainWindow.Show();
-            splash.Close();
+                mainWindow.Show();
+                splash.Close();
+            }
+            else
+            {
+                mainWindow.Show();
+                mainWindow.HandleExternalPinRequest(startupPinRequest);
+            }
         }
 
         protected override void OnExit(ExitEventArgs e)
