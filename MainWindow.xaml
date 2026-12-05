@@ -74,6 +74,14 @@
                     </MenuItem>
                     <MenuItem x:Name="MenuLockToggle" Header="Lock Toolbar Position" IsCheckable="True" Click="Menu_ToggleLock_Click"/>
                     <MenuItem x:Name="MenuAutoHideToggle" Header="Auto-hide When Snapped to Top" IsCheckable="True" Click="Menu_ToggleAutoHide_Click"/>
+                    <MenuItem Header="Alignment &amp; Dock">
+                        <MenuItem.Icon>
+                            <TextBlock Text="&#xE8A9;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
+                        </MenuItem.Icon>
+                        <MenuItem x:Name="MenuDockTop" Header="Horizontal (Dock Top)" IsCheckable="True" Click="Menu_DockTop_Click"/>
+                        <MenuItem x:Name="MenuDockLeft" Header="Vertical (Dock Left)" IsCheckable="True" Click="Menu_DockLeft_Click"/>
+                        <MenuItem x:Name="MenuDockRight" Header="Vertical (Dock Right)" IsCheckable="True" Click="Menu_DockRight_Click"/>
+                    </MenuItem>
                     <MenuItem Header="Toolbar Settings..." Click="Menu_EditConfig_Click">
                         <MenuItem.Icon>
                             <TextBlock Text="&#xE713;" FontFamily="{StaticResource FluentIconFontFamily}" FontSize="12"/>
@@ -105,44 +113,44 @@
                 </ContextMenu>
             </Border.ContextMenu>
 
-            <Grid VerticalAlignment="Center">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+            <Grid>
+                <StackPanel x:Name="MainLayoutPanel" Orientation="{Binding ToolbarOrientation}" VerticalAlignment="Center">
+                    <!-- Drag Handle & Optional Title -->
+                    <StackPanel x:Name="DragHandlePanel" Orientation="{Binding ToolbarOrientation}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="2,0,8,0">
+                        <TextBlock x:Name="DragHandleIcon"
+                                   Text="&#xE76F;"
+                                   FontFamily="{StaticResource FluentIconFontFamily}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Opacity="0.65"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   ToolTip="Drag to move toolbar (right-click for options)"/>
 
-                <!-- Drag Handle & Optional Title -->
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Grid.Column="0" Margin="2,0,8,0">
-                    <TextBlock x:Name="DragHandleIcon"
-                               Text="&#xE76F;"
-                               FontFamily="{StaticResource FluentIconFontFamily}"
-                               FontSize="12"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               Opacity="0.65"
-                               VerticalAlignment="Center"
-                               ToolTip="Drag to move toolbar (right-click for options)"/>
+                        <TextBlock Text="{Binding ToolbarTitle}"
+                                   Visibility="{Binding ToolbarTitleVisibility}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Margin="8,0,2,0"/>
 
-                    <TextBlock Text="{Binding ToolbarTitle}"
-                               Visibility="{Binding ToolbarTitleVisibility}"
-                               FontWeight="SemiBold"
-                               FontSize="12.5"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
-                               VerticalAlignment="Center"
-                               Margin="8,0,2,0"/>
+                        <Border x:Name="DragHandleSeparator"
+                                Width="1" Height="22"
+                                Background="{DynamicResource SeparatorBrush}"
+                                Margin="10,0,2,0"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"/>
+                    </StackPanel>
 
-                    <Border Width="1" Height="22"
-                            Background="{DynamicResource SeparatorBrush}"
-                            Margin="10,0,2,0"
-                            VerticalAlignment="Center"/>
-                </StackPanel>
-
-                <!-- Dynamic App Launcher Tiles -->
-                <ItemsControl x:Name="LauncherItemsControl" Grid.Column="1" VerticalAlignment="Center">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                    <!-- Dynamic App Launcher Tiles -->
+                    <ItemsControl x:Name="LauncherItemsControl" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="{Binding ToolbarOrientation, RelativeSource={RelativeSource AncestorType=Window}}" HorizontalAlignment="Left"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Button Margin="2,0"
@@ -249,9 +257,53 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- Vertical Small Version Label (click to open About) -->
+                <Button x:Name="VersionBadgeButton"
+                        Margin="6,0,0,0"
+                        Padding="0"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Cursor="Hand"
+                        FocusVisualStyle="{x:Null}"
+                        ToolTip="About PhantomCore SideBar"
+                        Click="VersionBadge_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="BadgeBorder"
+                                    Background="Transparent"
+                                    CornerRadius="4"
+                                    Padding="3,4"
+                                    SnapsToDevicePixels="True">
+                                <TextBlock x:Name="ToolbarVersionText"
+                                           Text="{Binding AppVersionShort}"
+                                           FontSize="9"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Opacity="0.6"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center">
+                                    <TextBlock.LayoutTransform>
+                                        <RotateTransform Angle="-90"/>
+                                    </TextBlock.LayoutTransform>
+                                </TextBlock>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="BadgeBorder" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                                    <Setter TargetName="ToolbarVersionText" Property="Opacity" Value="1"/>
+                                    <Setter TargetName="ToolbarVersionText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="BadgeBorder" Property="Background" Value="{DynamicResource ControlPressedBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+
                 <!-- Drag-and-drop Overlay Hint -->
                 <Border x:Name="DropHint"
-                        Grid.ColumnSpan="2"
                         Background="{DynamicResource DropHighlightBgBrush}"
                         BorderBrush="{DynamicResource AccentBrush}"
                         BorderThickness="1.5"

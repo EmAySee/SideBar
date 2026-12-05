@@ -14,107 +14,271 @@
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Text="Toolbar Settings" FontSize="18" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Customize appearance, theme, and docking behavior"
                        FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
         </StackPanel>
 
-        <!-- Appearance Card -->
-        <Border Grid.Row="1"
-                Background="{DynamicResource CardBgBrush}"
-                BorderBrush="{DynamicResource ControlBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16"
-                Margin="0,0,0,12">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="125"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <!-- Fluent TabControl: General & About -->
+        <TabControl Grid.Row="1"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="0"
+                    Margin="0,0,0,18">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="FontFamily" Value="{StaticResource FluentFontFamily}"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="TabBorder"
+                                        Background="Transparent"
+                                        CornerRadius="6"
+                                        Padding="12,6"
+                                        Margin="0,0,6,10"
+                                        SnapsToDevicePixels="True">
+                                    <StackPanel>
+                                        <ContentPresenter x:Name="ContentSite"
+                                                          ContentSource="Header"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                        <Border x:Name="ActiveIndicator"
+                                                Height="2.5"
+                                                CornerRadius="1.25"
+                                                Margin="0,4,0,-2"
+                                                Background="Transparent"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource CardBgBrush}"/>
+                                        <Setter TargetName="ActiveIndicator" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
 
-                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Appearance"
-                           FontSize="13" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+            <!-- General Settings Tab -->
+            <TabItem Header="General">
+                <StackPanel>
+                    <!-- Appearance Card -->
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource ControlBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="125"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Theme" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
-                <ComboBox x:Name="ThemeModeComboBox" Grid.Row="1" Grid.Column="1"
-                          Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
-                    <ComboBoxItem Content="Follow Windows (Default)" Tag="System"/>
-                    <ComboBoxItem Content="Dark" Tag="Dark"/>
-                    <ComboBoxItem Content="Light" Tag="Light"/>
-                </ComboBox>
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Appearance"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Display mode" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
-                <ComboBox x:Name="DisplayModeComboBox" Grid.Row="2" Grid.Column="1"
-                          Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
-                    <ComboBoxItem Content="Icons and text"/>
-                    <ComboBoxItem Content="Icons only"/>
-                </ComboBox>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Theme" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                            <ComboBox x:Name="ThemeModeComboBox" Grid.Row="1" Grid.Column="1"
+                                      Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
+                                <ComboBoxItem Content="Follow Windows (Default)" Tag="System"/>
+                                <ComboBoxItem Content="Dark" Tag="Dark"/>
+                                <ComboBoxItem Content="Light" Tag="Light"/>
+                            </ComboBox>
 
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Bar size" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
-                <ComboBox x:Name="SizeModeComboBox" Grid.Row="3" Grid.Column="1"
-                          Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
-                    <ComboBoxItem Content="Normal (Full)" Tag="Normal"/>
-                    <ComboBoxItem Content="Half" Tag="Half"/>
-                    <ComboBoxItem Content="Quarter (Tiny)" Tag="Quarter"/>
-                </ComboBox>
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Display mode" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                            <ComboBox x:Name="DisplayModeComboBox" Grid.Row="2" Grid.Column="1"
+                                      Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
+                                <ComboBoxItem Content="Icons and text"/>
+                                <ComboBoxItem Content="Icons only"/>
+                            </ComboBox>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Title prefix" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
-                <TextBox x:Name="TitleTextBox" Grid.Row="4" Grid.Column="1"
-                         Style="{StaticResource FluentTextBoxStyle}" Margin="0,0,0,12"/>
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Bar size" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                            <ComboBox x:Name="SizeModeComboBox" Grid.Row="3" Grid.Column="1"
+                                      Style="{StaticResource FluentComboBoxStyle}" Margin="0,0,0,12">
+                                <ComboBoxItem Content="Normal (Full)" Tag="Normal"/>
+                                <ComboBoxItem Content="Half" Tag="Half"/>
+                                <ComboBoxItem Content="Quarter (Tiny)" Tag="Quarter"/>
+                            </ComboBox>
 
-                <CheckBox x:Name="ShowTitleCheckBox" Grid.Row="5" Grid.ColumnSpan="2"
-                          Content="Show title prefix in toolbar"
-                          Style="{StaticResource FluentCheckBoxStyle}"/>
-            </Grid>
-        </Border>
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Title prefix" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                            <TextBox x:Name="TitleTextBox" Grid.Row="4" Grid.Column="1"
+                                     Style="{StaticResource FluentTextBoxStyle}" Margin="0,0,0,12"/>
 
-        <!-- Behavior Card -->
-        <Border Grid.Row="2"
-                Background="{DynamicResource CardBgBrush}"
-                BorderBrush="{DynamicResource ControlBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8"
-                Padding="16"
-                Margin="0,0,0,18">
-            <StackPanel>
-                <TextBlock Text="Behavior" FontSize="13" FontWeight="SemiBold"
-                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Background color" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,12"/>
+                            <Grid Grid.Row="5" Grid.Column="1" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="BackgroundColorTextBox" Grid.Column="0"
+                                         Style="{StaticResource FluentTextBoxStyle}"
+                                         ToolTip="Hex color (e.g. #1E1E2E) or leave empty for theme default"/>
+                                <Button Content="Pick..." Grid.Column="1" Margin="6,0,0,0" MinWidth="56"
+                                        Style="{StaticResource FluentButtonStyle}" Click="PickBackgroundColor_Click"/>
+                                <Button Content="Reset" Grid.Column="2" Margin="6,0,0,0" MinWidth="56"
+                                        Style="{StaticResource FluentButtonStyle}" Click="ResetBackgroundColor_Click"/>
+                            </Grid>
 
-                <CheckBox x:Name="AlwaysOnTopCheckBox" Content="Always on top"
-                          Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
-                <CheckBox x:Name="AutoHideCheckBox" Content="Auto-hide when snapped to top edge"
-                          Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
-                <CheckBox x:Name="IsLockedCheckBox" Content="Lock toolbar position"
-                          Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
-                <CheckBox x:Name="ExplorerContextMenuCheckBox" Content="Show 'Send to SideBar' in Windows Explorer right-click menu"
-                          Style="{StaticResource FluentCheckBoxStyle}"/>
-            </StackPanel>
-        </Border>
+                            <CheckBox x:Name="ShowTitleCheckBox" Grid.Row="6" Grid.ColumnSpan="2"
+                                      Content="Show title prefix in toolbar"
+                                      Style="{StaticResource FluentCheckBoxStyle}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Behavior Card -->
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource ControlBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="Behavior" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+
+                            <CheckBox x:Name="AlwaysOnTopCheckBox" Content="Always on top"
+                                      Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="AutoHideCheckBox" Content="Auto-hide when snapped to top edge"
+                                      Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="IsLockedCheckBox" Content="Lock toolbar position"
+                                      Style="{StaticResource FluentCheckBoxStyle}" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="ExplorerContextMenuCheckBox" Content="Show 'Send to SideBar' in Windows Explorer right-click menu"
+                                      Style="{StaticResource FluentCheckBoxStyle}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- About Tab -->
+            <TabItem Header="About">
+                <StackPanel>
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource ControlBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="20"
+                            Margin="0,0,0,12">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Image x:Name="AboutLogoImage"
+                                   Width="64" Height="64"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,10"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="PHANTOMCORE"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,2"/>
+                            <TextBlock x:Name="AboutProductText"
+                                       Text="PhantomCore SideBar"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Windows 11 Fluent Desktop Launcher Toolbar"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,3,0,10"/>
+                            <Border Background="{DynamicResource ControlBgBrush}"
+                                    BorderBrush="{DynamicResource ControlBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="12,4"
+                                    HorizontalAlignment="Center">
+                                <TextBlock x:Name="AboutVersionBadgeText"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentBrush}"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource ControlBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="115"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Version &amp; Environment"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Version"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,8"/>
+                            <TextBlock x:Name="AboutVersionText" Grid.Row="1" Grid.Column="1"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Publisher"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,8"/>
+                            <TextBlock x:Name="AboutCompanyText" Grid.Row="2" Grid.Column="1"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Runtime"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,8"/>
+                            <TextBlock x:Name="AboutRuntimeText" Grid.Row="3" Grid.Column="1"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Operating System"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                            <TextBlock x:Name="AboutOsText" Grid.Row="4" Grid.Column="1"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
 
         <!-- Action Buttons -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Cancel" IsCancel="True" MinWidth="90"
                     Style="{StaticResource FluentButtonStyle}" Margin="0,0,8,0"/>
             <Button Content="Save" IsDefault="True" MinWidth="90"

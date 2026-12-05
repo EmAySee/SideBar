@@ -25,12 +25,15 @@ namespace DesktopToolbar
         public string DisplayMode { get; set; } = "IconsAndText";
         public string SizeMode { get; set; } = "Normal"; // "Normal", "Half", "Quarter"
         public string ThemeMode { get; set; } = "System"; // "System", "Light", "Dark"
+        public string BackgroundColor { get; set; } = ""; // Optional hex color override, e.g. "#1E1E2E"
         public bool IsLocked { get; set; } = false;
         public bool AlwaysOnTop { get; set; } = true;
         public bool AutoHideEnabled { get; set; } = true;
         public bool ExplorerContextMenuEnabled { get; set; } = true;
         public string TitleText { get; set; } = "PhantomCore SideBar";
         public bool ShowTitle { get; set; } = false;
+        public string Orientation { get; set; } = "Horizontal"; // "Horizontal", "Vertical"
+        public string DockEdge { get; set; } = "Top"; // "Top", "Left", "Right", "None"
         public bool IsSnappedToTop { get; set; } = true;
         public double? WindowLeft { get; set; }
         public double? WindowTop { get; set; }

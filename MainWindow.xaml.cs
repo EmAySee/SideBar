@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Windows;
@@ -76,6 +77,20 @@ namespace DesktopToolbar
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
+        public System.Windows.Controls.Orientation ToolbarOrientation =>
+            string.Equals(_config.ToolbarSettings.Orientation, "Vertical", StringComparison.OrdinalIgnoreCase)
+                ? System.Windows.Controls.Orientation.Vertical
+                : System.Windows.Controls.Orientation.Horizontal;
+
+        public string AppVersionShort
+        {
+            get
+            {
+                Version? version = Assembly.GetExecutingAssembly().GetName().Version;
+                return version != null ? $"v{version.ToString(3)}" : "v1.0.0";
+            }
+        }
+
         public MainWindow() : this(null, false, null)
         {
         }
@@ -102,6 +117,10 @@ namespace DesktopToolbar
             {
                 MenuExitOrClose.Header = "Close Child Bar";
                 MenuDeleteChildBar.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MenuAutoHideToggle.Visibility = Visibility.Collapsed;
             }
 
             this.DataContext = this;
@@ -142,6 +161,32 @@ namespace DesktopToolbar
             {
                 _trayMenu.Renderer = new FluentTrayMenuRenderer(ThemeManager.IsDarkTheme);
             }
+            ApplyBackgroundColor();
+        }
+
+        private void ApplyBackgroundColor()
+        {
+            if (ToolbarSurface == null)
+            {
+                return;
+            }
+
+            string? colorText = _config?.ToolbarSettings.BackgroundColor?.Trim();
+            if (!string.IsNullOrWhiteSpace(colorText))
+            {
+                try
+                {
+                    var color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(colorText);
+                    ToolbarSurface.Background = new System.Windows.Media.SolidColorBrush(color);
+                    return;
+                }
+                catch
+                {
+                    // Fall back to theme default if invalid
+                }
+            }
+
+            ToolbarSurface.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "ToolbarBackgroundBrush");
         }
 
         private void SetupAutoHide()
@@ -308,13 +353,13 @@ namespace DesktopToolbar
             _trayIcon.ContextMenuStrip = _trayMenu;
             _trayIcon.DoubleClick += (_, _) =>
             {
-                if (_isSnappedToTop && !_isExpanded)
+                BringToFrontAndShow();
+                foreach (MainWindow child in _childBars.Values.ToList())
                 {
-                    SlideWindow(true);
-                }
-                else
-                {
-                    PositionAtTop();
+                    if (child.IsVisible)
+                    {
+                        child.BringToFrontAndShow();
+                    }
                 }
             };
         }
@@ -546,31 +591,138 @@ namespace DesktopToolbar
 
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (_isSnappedToTop && !_isDraggingWindow && !_isArrangeMode && e.WidthChanged)
+            if (!_isDraggingWindow && !_isArrangeMode && (e.WidthChanged || e.HeightChanged))
             {
+                string dock = _config.ToolbarSettings.DockEdge ?? "Top";
                 Rect workArea = SystemParameters.WorkArea;
-                Left = workArea.Left + (workArea.Width - ActualWidth) / 2;
-                UpdateDockedMetrics();
+                if (dock == "Top" && _isSnappedToTop)
+                {
+                    Left = workArea.Left + (workArea.Width - ActualWidth) / 2;
+                    UpdateDockedMetrics();
+                }
+                else if (dock == "Left")
+                {
+                    Left = workArea.Left;
+                    Top = workArea.Top + (workArea.Height - ActualHeight) / 2;
+                }
+                else if (dock == "Right")
+                {
+                    Left = workArea.Right - ActualWidth;
+                    Top = workArea.Top + (workArea.Height - ActualHeight) / 2;
+                }
             }
         }
 
-        private void PositionAtTop()
+        public void BringToFrontAndShow()
         {
-            Rect workArea = SystemParameters.WorkArea;
-            UpdateDockedMetrics();
+            if (!IsVisible)
+            {
+                Show();
+            }
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+            if (_isSnappedToTop && !_isExpanded)
+            {
+                SlideWindow(true);
+            }
+            else if (!_isSnappedToTop && (_config.ToolbarSettings.DockEdge ?? "Top") != "None")
+            {
+                PositionAtDockEdge();
+            }
 
-            _isSnappedToTop = true;
-            _isExpanded = true;
+            bool prevTopmost = Topmost;
+            Topmost = true;
+            Activate();
+            if (!_config.ToolbarSettings.AlwaysOnTop)
+            {
+                Topmost = prevTopmost;
+            }
+        }
+
+        private void Menu_DockTop_Click(object sender, RoutedEventArgs e) => SetDockAlignment("Horizontal", "Top");
+        private void Menu_DockLeft_Click(object sender, RoutedEventArgs e) => SetDockAlignment("Vertical", "Left");
+        private void Menu_DockRight_Click(object sender, RoutedEventArgs e) => SetDockAlignment("Vertical", "Right");
+
+        private void SetDockAlignment(string orientation, string dockEdge)
+        {
+            _config.ToolbarSettings.Orientation = orientation;
+            _config.ToolbarSettings.DockEdge = dockEdge;
+            _config.ToolbarSettings.IsSnappedToTop = dockEdge == "Top";
+            ApplyLayoutOrientation();
+            UpdateLayout();
+            PositionAtDockEdge();
+            SaveConfiguration();
+        }
+
+        private void ApplyLayoutOrientation()
+        {
+            OnPropertyChanged(nameof(ToolbarOrientation));
+            bool isVertical = ToolbarOrientation == System.Windows.Controls.Orientation.Vertical;
+
+            if (DragHandlePanel != null)
+            {
+                DragHandlePanel.Margin = isVertical ? new Thickness(0, 2, 0, 8) : new Thickness(2, 0, 8, 0);
+            }
+            if (DragHandleSeparator != null)
+            {
+                DragHandleSeparator.Width = isVertical ? 22 : 1;
+                DragHandleSeparator.Height = isVertical ? 1 : 22;
+                DragHandleSeparator.Margin = isVertical ? new Thickness(0, 10, 0, 2) : new Thickness(10, 0, 2, 0);
+            }
+            if (VersionBadgeButton != null)
+            {
+                VersionBadgeButton.Margin = isVertical ? new Thickness(0, 6, 0, 0) : new Thickness(6, 0, 0, 0);
+            }
+
+            string dock = _config.ToolbarSettings.DockEdge ?? "Top";
+            if (MenuDockTop != null) MenuDockTop.IsChecked = dock == "Top";
+            if (MenuDockLeft != null) MenuDockLeft.IsChecked = dock == "Left";
+            if (MenuDockRight != null) MenuDockRight.IsChecked = dock == "Right";
+        }
+
+        private void PositionAtDockEdge()
+        {
+            string dock = _config.ToolbarSettings.DockEdge ?? "Top";
+            Rect workArea = SystemParameters.WorkArea;
+            double effectiveWidth = ActualWidth > 0 ? ActualWidth : 400;
+            double effectiveHeight = ActualHeight > 0 ? ActualHeight : 76;
 
             this.BeginAnimation(Window.TopProperty, null);
             ToolbarSurface.BeginAnimation(UIElement.OpacityProperty, null);
             ToolbarSurface.Opacity = 1;
             ToolbarSurface.IsHitTestVisible = true;
             RevealTab.Visibility = Visibility.Collapsed;
+            _isExpanded = true;
 
-            double effectiveWidth = ActualWidth > 0 ? ActualWidth : 400;
-            this.Left = workArea.Left + (workArea.Width - effectiveWidth) / 2;
-            this.Top = _expandedTop;
+            if (dock == "Left")
+            {
+                _isSnappedToTop = false;
+                this.Left = workArea.Left;
+                this.Top = workArea.Top + (workArea.Height - effectiveHeight) / 2;
+            }
+            else if (dock == "Right")
+            {
+                _isSnappedToTop = false;
+                this.Left = workArea.Right - effectiveWidth;
+                this.Top = workArea.Top + (workArea.Height - effectiveHeight) / 2;
+            }
+            else
+            {
+                UpdateDockedMetrics();
+                _isSnappedToTop = true;
+                this.Left = workArea.Left + (workArea.Width - effectiveWidth) / 2;
+                this.Top = _expandedTop;
+            }
+        }
+
+        private void PositionAtTop()
+        {
+            _config.ToolbarSettings.DockEdge = "Top";
+            _config.ToolbarSettings.Orientation = "Horizontal";
+            ApplyLayoutOrientation();
+            PositionAtDockEdge();
         }
 
         protected override void OnClosed(EventArgs e)
@@ -625,20 +777,36 @@ namespace DesktopToolbar
             ToolbarSurface.Opacity = 1;
             ToolbarSurface.IsHitTestVisible = true;
 
-            if (Math.Abs(Top) <= TopSnapThreshold)
+            Rect workArea = SystemParameters.WorkArea;
+            if (Math.Abs(Top - workArea.Top) <= TopSnapThreshold)
             {
                 _isSnappedToTop = true;
+                _config.ToolbarSettings.DockEdge = "Top";
                 UpdateDockedMetrics();
                 Top = _expandedTop;
+            }
+            else if (Math.Abs(Left - workArea.Left) <= TopSnapThreshold)
+            {
+                _isSnappedToTop = false;
+                _config.ToolbarSettings.DockEdge = "Left";
+                Left = workArea.Left;
+            }
+            else if (Math.Abs((Left + ActualWidth) - workArea.Right) <= TopSnapThreshold)
+            {
+                _isSnappedToTop = false;
+                _config.ToolbarSettings.DockEdge = "Right";
+                Left = workArea.Right - ActualWidth;
             }
             else
             {
                 _isSnappedToTop = false;
+                _config.ToolbarSettings.DockEdge = "None";
             }
 
             _config.ToolbarSettings.IsSnappedToTop = _isSnappedToTop;
             _config.ToolbarSettings.WindowLeft = Left;
             _config.ToolbarSettings.WindowTop = Top;
+            ApplyLayoutOrientation();
             SaveConfiguration();
         }
 
@@ -870,6 +1038,10 @@ namespace DesktopToolbar
 
         private void SetAutoHideEnabled(bool isEnabled)
         {
+            if (!_isChildBar)
+            {
+                isEnabled = false;
+            }
             _isAutoHideEnabled = isEnabled && !_isArrangeMode;
             _config.ToolbarSettings.AutoHideEnabled = isEnabled;
             if (MenuAutoHideToggle != null)
@@ -1278,14 +1450,21 @@ namespace DesktopToolbar
                     // Fall back to file name
                 }
 
-                bool isOpen = _childBars.ContainsKey(file);
-                var item = new WinForms.ToolStripMenuItem(displayName) { Checked = isOpen };
+                bool isOpenAndVisible = _childBars.TryGetValue(file, out MainWindow? existingBar) && existingBar.IsVisible;
+                var item = new WinForms.ToolStripMenuItem(displayName) { Checked = isOpenAndVisible };
                 string capturedFile = file;
                 item.Click += (_, _) =>
                 {
                     if (_childBars.TryGetValue(capturedFile, out MainWindow? openBar))
                     {
-                        openBar.Close();
+                        if (!openBar.IsVisible)
+                        {
+                            openBar.BringToFrontAndShow();
+                        }
+                        else
+                        {
+                            openBar.Close();
+                        }
                     }
                     else
                     {
@@ -1404,6 +1583,7 @@ namespace DesktopToolbar
         }
         private void Menu_EditConfig_Click(object sender, RoutedEventArgs e) => ShowSettingsWindow();
         private void Menu_About_Click(object sender, RoutedEventArgs e) => ShowAboutWindow();
+        private void VersionBadge_Click(object sender, RoutedEventArgs e) => ShowAboutWindow();
         private void Menu_EditShortcuts_Click(object sender, RoutedEventArgs e) => ShowShortcutManagerWindow();
 
         private void ShowAboutWindow()
